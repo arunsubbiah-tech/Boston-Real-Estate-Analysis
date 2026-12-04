@@ -1,0 +1,7 @@
+{
+  "bundle": "t001_descriptives",
+  "source_file": "Boston_real_estate.sas",
+  "source_blob_sha": "60e906b58bcb236050c5f7e141b35729e07acf9c",
+  "source_commit": "2d2a14021bcb5c2c8800624912e77e5575453eef",
+  "notes": "Histogram/normal fit, PROC MEANS, FREQ and CORR from Boston_real_estate.sas; PROC IMPORT of the CSV replaced by an inline 70-row datalines sample of boston.csv"
+}

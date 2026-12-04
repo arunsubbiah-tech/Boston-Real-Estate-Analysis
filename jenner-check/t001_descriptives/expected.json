@@ -1,0 +1,18 @@
+{
+  "_captured_at": "2026-12-04T16:51:31.751859Z",
+  "_captured_run_id": "r_da94fede79bd45128ce764dcd434bc8f",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: The data set WORK.BOSTON has 70 observations and 14 variables.",
+    "NOTE: Processing inline DATALINES (70 lines)"
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}
