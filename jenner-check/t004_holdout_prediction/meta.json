@@ -1,0 +1,7 @@
+{
+  "bundle": "t004_holdout_prediction",
+  "source_file": "Boston_real_estate.sas",
+  "source_blob_sha": "60e906b58bcb236050c5f7e141b35729e07acf9c",
+  "source_commit": "2d2a14021bcb5c2c8800624912e77e5575453eef",
+  "notes": "Holdout prediction: appended new rows, PROC REG output, RMSE/MAE via PROC SUMMARY and CORR of observed vs predicted; inline 70-row sample"
+}

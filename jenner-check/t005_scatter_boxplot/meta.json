@@ -1,0 +1,7 @@
+{
+  "bundle": "t005_scatter_boxplot",
+  "source_file": "Boston_real_estate.sas",
+  "source_blob_sha": "60e906b58bcb236050c5f7e141b35729e07acf9c",
+  "source_commit": "2d2a14021bcb5c2c8800624912e77e5575453eef",
+  "notes": "BOXPLOT, GPLOT and SGSCATTER scatter/matrix plots; inline 70-row sample"
+}

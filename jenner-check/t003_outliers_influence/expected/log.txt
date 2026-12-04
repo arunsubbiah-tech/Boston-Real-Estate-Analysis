@@ -1,0 +1,101 @@
+1          options obs=100; /* cap input rows for the captured run */
+NOTE: Option OBS changed to 100.
+2
+3          DATA boston;
+4          infile datalines dsd dlm=',';
+5          input crime zn indus chas nox rm age dis rad tax ptratio minor lstat medv;
+6          datalines;
+77         ;
+78         run;
+NOTE: DATA WORK.BOSTON
+
+NOTE: Processing inline DATALINES (70 lines)
+
+NOTE: The data set WORK.BOSTON has 70 observations and 14 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+79
+80         *SPLITTING DATA INTO TRAINING & TESTING;
+81         PROC SURVEYSELECT data = boston
+82         OUT = boston_div seed = 45123
+83         SAMPRATE = 0.75 outall;
+84         RUN;
+NOTE: PROC SURVEYSELECT data=WORK.BOSTON
+
+85
+86         * create new variable medv_y = medv for training set, and = NA for testing set;
+87         data train_boston;
+88         set boston_div;
+89         if selected then medv_y=medv;
+90         run;
+NOTE: DATA WORK.TRAIN_BOSTON
+
+
+NOTE: There were 70 observations read from the data set WORK.BOSTON_DIV.
+NOTE: The data set WORK.TRAIN_BOSTON has 70 observations and 16 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+91         PROC REG data = train_boston;
+92         TITLE"finding OUTLIERS";
+93         model medv_y = crime zn nox rm dis rad tax ptratio minor lstat/vif stb influence r ;
+94         run;
+95
+96         *REMOVING OUTLIERS & INFLUENTIAL POINTS;
+97         DATA train_boston1;
+NOTE: PROC REG data=WORK.TRAIN_BOSTON
+
+NOTE: PROC REG: processed 1 job(s) in batch
+98         set train_boston;
+99         if _n_ in (255,334,337) then delete;
+100        RUN;
+NOTE: DATA WORK.TRAIN_BOSTON1
+
+
+NOTE: There were 70 observations read from the data set WORK.TRAIN_BOSTON.
+NOTE: The data set WORK.TRAIN_BOSTON1 has 70 observations and 16 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+101        PROC REG data = train_boston1;
+102        title "Final Model";
+103        model medv_y = crime zn nox rm dis rad tax ptratio minor lstat /influence r;
+104        RUN;
+105        *203,335;
+106
+107
+108        DATA train_boston2;
+NOTE: PROC REG data=WORK.TRAIN_BOSTON1
+
+NOTE: PROC REG: processed 1 job(s) in batch
+109        set train_boston1;
+110        if _n_ in (203,335) then delete;
+111        RUN;
+NOTE: DATA WORK.TRAIN_BOSTON2
+
+
+NOTE: There were 70 observations read from the data set WORK.TRAIN_BOSTON1.
+NOTE: The data set WORK.TRAIN_BOSTON2 has 70 observations and 16 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+112        PROC REG data = train_boston2;
+113        title "Final Model(removed outliers)";
+114        model medv_y = crime zn nox rm dis rad tax ptratio minor lstat /influence r;
+115        RUN;
+NOTE: PROC REG data=WORK.TRAIN_BOSTON2
+
+NOTE: PROC REG: processed 1 job(s) in batch
+NOTE: ODS plot written: ./ods_output/reg_diagnostics.svg
+NOTE: ODS plot written: ./ods_output/reg_residuals.svg
+NOTE: ODS plot written: ./ods_output/reg_residuals2.svg
+NOTE: ODS plot written: ./ods_output/reg_residualchart.svg
+NOTE: ODS plot written: ./ods_output/reg_diagnostics1.svg
+NOTE: ODS plot written: ./ods_output/reg_residuals1.svg
+NOTE: ODS plot written: ./ods_output/reg_residuals21.svg
+NOTE: ODS plot written: ./ods_output/reg_residualchart1.svg
+NOTE: ODS plot written: ./ods_output/reg_diagnostics2.svg
+NOTE: ODS plot written: ./ods_output/reg_residuals3.svg
+NOTE: ODS plot written: ./ods_output/reg_residuals22.svg
+NOTE: ODS plot written: ./ods_output/reg_residualchart2.svg

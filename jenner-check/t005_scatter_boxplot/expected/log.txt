@@ -1,0 +1,62 @@
+1          options obs=100; /* cap input rows for the captured run */
+NOTE: Option OBS changed to 100.
+2
+3          DATA boston;
+4          infile datalines dsd dlm=',';
+5          input crime zn indus chas nox rm age dis rad tax ptratio minor lstat medv;
+6          datalines;
+77         ;
+78         run;
+NOTE: DATA WORK.BOSTON
+
+NOTE: Processing inline DATALINES (70 lines)
+
+NOTE: The data set WORK.BOSTON has 70 observations and 14 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+79
+80         PROC SORT;*sort the variable;
+81         BY chas;
+82         RUN;
+NOTE: PROC SORT data=WORK.BOSTON
+
+NOTE: There were 70 observations read from the data set WORK.BOSTON.
+NOTE: The data set WORK.BOSTON has 70 observations and 14 variables.
+NOTE: PROC SORT statement used.
+83         *CREATE BOCPLOT;
+84         PROC BOXPLOT;
+85         PLOT medv*chas;
+86         RUN;
+NOTE: PROC BOXPLOT data=WORK.BOSTON
+
+NOTE: ODS plot written: ./ods_output/boxplot.svg
+87         TITLE "GPLOT PLOT";
+88         *Individual scattering plot;
+89         PROC GPLOT;
+90         PLOT  medv*(crime zn indus chas nox rm age dis rad tax ptratio minor lstat) ;
+91         RUN;
+92
+93
+94         PROC SGSCATTER;
+NOTE: PROC GPLOT data=WORK.BOSTON
+
+95         *Matrix Scattering Plot;
+96         TITLE"Scattering plot";
+97         PLOT medv*(crime zn indus chas nox rm age dis rad tax ptratio minor lstat);
+98         RUN;
+UserWarning: Tight layout not applied. tight_layout cannot make Axes width small enough to accommodate all Axes decorations
+NOTE: PROC SGSCATTER data=WORK.BOSTON
+
+NOTE: PROC SGSCATTER output written to: ./ods_output/sgscatter.svg
+99
+100        PROC SGSCATTER;
+101        *Matrix Scattering Plot;
+102        TITLE"Scattering plot for matrixt";
+103        matrix medv crime zn indus chas nox rm age dis rad tax ptratio minor lstat;
+104        RUN;
+UserWarning: Tight layout not applied. tight_layout cannot make Axes width small enough to accommodate all Axes decorations
+NOTE: PROC SGSCATTER data=WORK.BOSTON
+
+NOTE: PROC SGSCATTER output written to: ./ods_output/sgscatter1.svg
+NOTE: ODS plot written: ./ods_output/gplot_basic.svg

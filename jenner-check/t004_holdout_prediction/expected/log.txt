@@ -1,0 +1,178 @@
+1          options obs=100; /* cap input rows for the captured run */
+NOTE: Option OBS changed to 100.
+2
+3          DATA boston;
+4          infile datalines dsd dlm=',';
+5          input crime zn indus chas nox rm age dis rad tax ptratio minor lstat medv;
+6          datalines;
+77         ;
+78         run;
+NOTE: DATA WORK.BOSTON
+
+NOTE: Processing inline DATALINES (70 lines)
+
+NOTE: The data set WORK.BOSTON has 70 observations and 14 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+79
+80         *SPLITTING DATA INTO TRAINING & TESTING;
+81         PROC SURVEYSELECT data = boston
+82         OUT = boston_div seed = 45123
+83         SAMPRATE = 0.75 outall;
+84         RUN;
+NOTE: PROC SURVEYSELECT data=WORK.BOSTON
+
+85
+86         * create new variable medv_y = medv for training set, and = NA for testing set;
+87         data train_boston;
+88         set boston_div;
+89         if selected then medv_y=medv;
+90         run;
+NOTE: DATA WORK.TRAIN_BOSTON
+
+
+NOTE: There were 70 observations read from the data set WORK.BOSTON_DIV.
+NOTE: The data set WORK.TRAIN_BOSTON has 70 observations and 16 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+91         DATA train_boston1;
+92         set train_boston;
+93         if _n_ in (255,334,337) then delete;
+94         RUN;
+NOTE: DATA WORK.TRAIN_BOSTON1
+
+
+NOTE: There were 70 observations read from the data set WORK.TRAIN_BOSTON.
+NOTE: The data set WORK.TRAIN_BOSTON1 has 70 observations and 16 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+95         DATA train_boston2;
+96         set train_boston1;
+97         if _n_ in (203,335) then delete;
+98         RUN;
+NOTE: DATA WORK.TRAIN_BOSTON2
+
+
+NOTE: There were 70 observations read from the data set WORK.TRAIN_BOSTON1.
+NOTE: The data set WORK.TRAIN_BOSTON2 has 70 observations and 16 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+99         DATA city;
+100        input crime zn nox rm dis rad tax ptratio minor lstat;
+101        datalines;
+104        ;
+NOTE: DATA WORK.CITY
+
+NOTE: Processing inline DATALINES (2 lines)
+
+NOTE: The data set WORK.CITY has 2 observations and 10 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+105        PROC PRINT;
+106        RUN;
+NOTE: PROC PRINT data=WORK.CITY
+
+
+NOTE: There were 2 observations read from the data set WORK.CITY.
+NOTE: PROC PRINT elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+107
+108        *joining dataset;
+109        DATA boston_city;
+110        set city train_boston2 ;
+111        RUN;
+NOTE: DATA WORK.BOSTON_CITY
+
+
+NOTE: There were 2 observations read from the data set WORK.CITY.
+NOTE: There were 70 observations read from the data set WORK.TRAIN_BOSTON2.
+NOTE: The data set WORK.BOSTON_CITY has 72 observations and 16 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+112        PROC PRINT data = boston_city;
+113        RUN;
+NOTE: PROC PRINT data=WORK.BOSTON_CITY
+
+
+NOTE: There were 72 observations read from the data set WORK.BOSTON_CITY.
+NOTE: PROC PRINT elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+114
+115
+116
+117        *predicting analysis;
+118        PROC REG data = boston_city;
+119        title "Predicting";
+120        model medv_y = crime zn nox rm dis rad tax ptratio minor lstat / p clm cli;
+121        RUN;
+122
+123
+124         /* get predicted values for the missing new_y in test set for 2 models*/
+125        title "Test Set";
+126        proc reg data=train_boston2; * MODEL1;
+NOTE: PROC REG data=WORK.BOSTON_CITY
+
+NOTE: PROC REG: processed 1 job(s) in batch
+127        model medv_y = crime zn nox rm dis rad tax ptratio minor lstat; *out=outm1 defines dataset containing Model1 predicted values for test set;
+128        output out=outm1(where=(medv_y=.)) p=yhat;
+129        run;
+130
+131
+132        title "Difference between Observed and Predicted";
+133        data outm1_diff;
+NOTE: PROC REG data=WORK.TRAIN_BOSTON2
+
+NOTE: PROC REG: processed 1 job(s) in batch
+NOTE: Output dataset WORK.OUTM1 written.
+134        set outm1;
+135        diff=medv-yhat;
+136        *diff is the difference between observed and predicted values in test set;
+137        absd=abs(diff);
+138        run; /* computes predictive statistics: root mean square error (rmse) and mean absolute error (mae)*/
+NOTE: DATA WORK.OUTM1_DIFF
+
+
+NOTE: There were 17 observations read from the data set WORK.OUTM1.
+NOTE: The data set WORK.OUTM1_DIFF has 17 observations and 19 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+139
+140        proc summary data=outm1_diff;
+141        var diff absd;
+142        output out=outm1_st std(diff)=rmse mean(absd)=mae ;
+143        run;
+NOTE: PROC SUMMARY
+NOTE: Output dataset WORK.OUTM1_ST has 1 observations and 4 variables.
+NOTE: PROC SUMMARY statement used.
+144        proc print data=outm1_st;
+145        run;
+NOTE: PROC PRINT data=WORK.OUTM1_ST
+
+
+NOTE: There were 1 observations read from the data set WORK.OUTM1_ST.
+NOTE: PROC PRINT elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+146
+147        title 'Validation for Model';
+148        run; *computes correlation of observed and predicted values in test set;
+149        proc corr data=outm1;
+150        var medv yhat;
+151        run;
+NOTE: PROC CORR data=WORK.OUTM1
+
+NOTE: ODS plot written: ./ods_output/reg_diagnostics.svg
+NOTE: ODS plot written: ./ods_output/reg_residuals.svg
+NOTE: ODS plot written: ./ods_output/reg_residuals2.svg
+NOTE: ODS plot written: ./ods_output/reg_diagnostics1.svg
+NOTE: ODS plot written: ./ods_output/reg_residuals1.svg
+NOTE: ODS plot written: ./ods_output/reg_residuals21.svg
